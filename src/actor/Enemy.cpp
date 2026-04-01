@@ -88,6 +88,7 @@ std::unique_ptr<Enemy> makeEnemy(EnemyKind kind, int x, int y)
         case EnemyKind::Skeleton: return std::make_unique<Skeleton>(x, y);
         case EnemyKind::Orc:      return std::make_unique<Orc>(x, y);
     }
+    return nullptr;
 }
 
 } // namespace monorealm
