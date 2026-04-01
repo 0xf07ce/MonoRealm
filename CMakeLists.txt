@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(MonoRealm LANGUAGES CXX VERSION 0.1.0)
+project(MonoRealm LANGUAGES CXX VERSION 0.3.0)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -41,8 +41,8 @@ if (CMAKE_BUILD_TYPE STREQUAL "Release")
     set_target_properties(MonoRealm PROPERTIES
         MACOSX_BUNDLE_BUNDLE_NAME          "MonoRealm"
         MACOSX_BUNDLE_GUI_IDENTIFIER       "studio.ventty.MonoRealm"
-        MACOSX_BUNDLE_BUNDLE_VERSION       "0.1.0"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "0.1.0"
+        MACOSX_BUNDLE_BUNDLE_VERSION       "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
         MACOSX_BUNDLE_ICON_FILE            "MonoRealm.icns"
         MACOSX_BUNDLE_INFO_PLIST           "${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/Info.plist.in"
     )

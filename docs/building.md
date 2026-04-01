@@ -24,7 +24,7 @@ cmake --build build-release
 
 ## 의존성 구조
 
-[ventty](https://github.com/ventty-studio/ventty) 라이브러리를 CMake FetchContent로 자동 fetch한다.
+[ventty](https://github.com/0xf07ce/ventty) 라이브러리를 CMake FetchContent로 자동 fetch한다.
 로컬 개발 시 sibling 디렉토리의 ventty 소스를 직접 사용하려면 `local.cmake`에서 오버라이드:
 
 ```cmake

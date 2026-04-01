@@ -5,7 +5,7 @@
 1. **ventty** (외부 라이브러리) — 터미널 렌더링, 입력, 윈도 관리. 상세는 [ventty/](ventty/) 참조.
 
 2. **core/** — 게임 전용 유틸리티
-   - `Color.h`: RGBA 패킹 + 팔레트 상수
+   - `Color.h`: `ventty::Color` 별칭 + CGA 16색 팔레트 상수
    - `Rng.h`: xorshift 기반 결정적 난수 생성기
    - `InputState.h`: 프레임 단위 폴링 입력 래퍼 (키보드 + 마우스)
    - `Pathfinding.h`: A* 8방향 최단경로 탐색 (header-only template)
