@@ -17,7 +17,9 @@ struct Actor
     int y = 0; ///< 월드 Y 좌표(셀 단위).
     int hp = 0; ///< 현재 체력.
     int maxHp = 0; ///< 최대 체력.
-    int strength = 0; ///< 전투 수식에 쓰이는 공격/방어 계수.
+    int attack = 0; ///< 명중 판정 및 데미지 계산에 쓰이는 공격 계수.
+    int defense = 0; ///< 피격 시 데미지 경감 계수.
+    int evasion = 0; ///< 회피 판정 계수 (높을수록 피하기 쉬움).
     int speed = 100; ///< 이동 속도 기준값(클수록 빠름).
     int attackSpeed = 100; ///< 공격 속도 기준값(클수록 빠름).
     int ticksUntilTurn = 0; ///< 이 액터가 행동 가능해질 때까지 남은 타임라인 틱.

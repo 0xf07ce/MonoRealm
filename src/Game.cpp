@@ -856,7 +856,7 @@ void Game::attackEnemy(int idx)
     enemy.aiState = EnemyAiState::Chasing;
     enemy.sleepTurns = 0;
 
-    int hitChance = 75 + (_player.strength - enemy.strength) * 3;
+    int hitChance = 75 + (_player.attack - enemy.evasion) * 3;
     hitChance = std::clamp(hitChance, 20, 95);
     int roll = _rng.range(0, 100);
 
@@ -866,26 +866,38 @@ void Game::attackEnemy(int idx)
         return;
     }
 
-    int damageMin = std::max(1, _player.strength / 2);
-    int damageMax = std::max(damageMin + 1, _player.strength + 1);
-    int mitigation = enemy.strength / 4;
+    int damageMin = std::max(1, _player.attack / 2);
+    int damageMax = std::max(damageMin + 1, _player.attack + 1);
+    int mitigation = enemy.defense / 3;
     int damage = std::max(1, _rng.range(damageMin, damageMax) - mitigation);
+
+    // 크리티컬 히트: 10% 확률로 1.5배 데미지
+    bool critical = _rng.range(0, 100) < 10;
+    if (critical)
+        damage = damage * 3 / 2;
+
     enemy.hp -= damage;
 
     if (enemy.alive())
     {
-        addMessage(_player.name + "이(가) " + enemy.name + "을(를) 공격했다! (" +
-            std::to_string(damage) + " 데미지)");
+        std::string msg = _player.name + "이(가) " + enemy.name + "을(를) 공격했다! (" +
+            std::to_string(damage) + " 데미지)";
+        if (critical)
+            msg += " 치명타!";
+        addMessage(msg);
     }
     else
     {
-        addMessage(enemy.name + "을(를) 처치했다!", Palette::GREEN);
+        std::string msg = enemy.name + "을(를) 처치했다!";
+        if (critical)
+            msg += " 치명타!";
+        addMessage(msg, Palette::GREEN);
     }
 }
 
 void Game::enemyAttackPlayer(Enemy & enemy)
 {
-    int hitChance = 70 + (enemy.strength - _player.strength) * 3;
+    int hitChance = 70 + (enemy.attack - _player.evasion) * 3;
     hitChance = std::clamp(hitChance, 15, 90);
     int roll = _rng.range(0, 100);
 
@@ -895,9 +907,9 @@ void Game::enemyAttackPlayer(Enemy & enemy)
         return;
     }
 
-    int damageMin = std::max(1, enemy.strength / 2);
-    int damageMax = std::max(damageMin + 1, enemy.strength + 1);
-    int mitigation = _player.strength / 5;
+    int damageMin = std::max(1, enemy.attack / 2);
+    int damageMax = std::max(damageMin + 1, enemy.attack + 1);
+    int mitigation = _player.defense / 3;
     int damage = std::max(1, _rng.range(damageMin, damageMax) - mitigation);
     _player.hp -= damage;
 
