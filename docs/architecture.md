@@ -7,7 +7,8 @@
 2. **core/** — 게임 전용 유틸리티
    - `Color.h`: RGBA 패킹 + 팔레트 상수
    - `Rng.h`: xorshift 기반 결정적 난수 생성기
-   - `InputState.h`: 프레임 단위 폴링 입력 래퍼
+   - `InputState.h`: 프레임 단위 폴링 입력 래퍼 (키보드 + 마우스)
+   - `Pathfinding.h`: A* 8방향 최단경로 탐색 (header-only template)
 
 3. **world/** — 월드/맵
    - `DungeonMap`: 고정 크기 타일 그리드 + 가시성 상태
@@ -41,12 +42,21 @@
 각 액터는 `speed`와 `ticksUntilTurn`을 가진다.
 행동 비용 = `baseTicks × 100 / speed`.
 
-| 행동 | 기본 비용 |
-|------|-----------|
-| 이동 | 100 ticks |
-| 공격 | 100 ticks |
-| 대기 | 70 ticks |
-| 대화 | 80 ticks |
+| 행동 | 기본 비용 | 비고 |
+|------|-----------|------|
+| 이동 (수평) | 100 ticks | `MOVE_BASE_TICKS` |
+| 이동 (수직) | 200 ticks | 글리프 1:2 비율 보정 |
+| 이동 (대각) | 150 ticks | 수평·수직 중간값 |
+| 공격 | 100 ticks | `ATTACK_BASE_TICKS` |
+| 대기 | 70 ticks | `WAIT_BASE_TICKS` |
+| 대화 | 80 ticks | `TALK_BASE_TICKS` |
+
+#### 입력 방식별 이동 속도 배율
+
+| 입력 | 배율 | 비고 |
+|------|------|------|
+| 키보드 | ×2 (0.5배속) | 정밀 조작용 |
+| 마우스 클릭 | ×0.5 (2배속) | 장거리 이동용, 100ms 스텝 간격 |
 
 ### AI 상태머신
 
@@ -59,6 +69,37 @@ Fleeing  ──(HP ≥ 50%)──────────────→ Chasing
 상태 전이는 `Game::processEnemyTurn`에서 가시성과 HP 임계값으로 판정한다.
 
 ## 핵심 알고리즘
+
+### A* 경로탐색 (`Pathfinding.h`)
+
+```
+1. 8방향 이동, 비용 차등: 직선 2, 대각선 3
+2. Octile 휴리스틱으로 admissible + consistent 보장
+3. Open set: std::priority_queue + flat visited 배열
+4. 목표 셀은 passable 체크 스킵 (적/NPC 범프 허용)
+5. maxSearchNodes 상한으로 무한 탐색 방지
+   - 던전(80×40): 4096 (기본값)
+   - 오버월드(~512×512): 16384
+```
+
+비용 차등(직선 2, 대각선 3)으로 동일 비용 경로가 제거되어
+대각선 우선 → 직선 마무리 순서의 일관된 경로가 생성된다.
+
+### 클릭-이동 자동걷기 (`Game.cpp`)
+
+```
+1. 마우스 클릭 → 맵 좌표 변환 → findPath() 호출
+2. 매 프레임 100ms 간격으로 stepAutoWalk() 실행
+3. stepAutoWalk()는 movePlayer()/movePlayerOverworld() 호출
+4. 인터럽트 조건 감지 시 즉시 cancelAutoWalk()
+```
+
+인터럽트 조건 (던전):
+- 피격 (HP 감소)
+- 시야 내 적 출현 (첫 스텝 이후)
+- 다음 스텝에 적/NPC 존재
+- 계단 도착 (첫 스텝 이후)
+- 키보드/새 클릭 입력
 
 ### BSP 던전 생성 (`DungeonGen.cpp`)
 
@@ -91,7 +132,8 @@ src/
 ├── core/
 │   ├── Color.h                # RGBA 유틸 + Palette
 │   ├── Rng.h                  # 난수 생성기
-│   └── InputState.h           # 입력 상태 래퍼
+│   ├── InputState.h           # 입력 상태 래퍼 (키보드 + 마우스)
+│   └── Pathfinding.h          # A* 경로탐색 (header-only)
 ├── world/
 │   ├── Tile.h                 # 던전 타일 정의
 │   ├── DungeonMap.h/cpp       # 던전 그리드 + 가시성
