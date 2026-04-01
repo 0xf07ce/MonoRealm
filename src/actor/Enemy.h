@@ -19,9 +19,11 @@ enum class EnemyKind
 /** 적의 상위 AI 행동 상태 */
 enum class EnemyAiState
 {
-    Sleeping,
-    Chasing,
-    Fleeing,
+    Sleeping,   ///< 수면: 행동하지 않음, 감지 시 각성
+    Wandering,  ///< 배회: 랜덤 이동, 플레이어 감지 시 추격 전환
+    Alert,      ///< 경계: 동료 전투 감지, 전투 지점으로 접근
+    Chasing,    ///< 추격: 플레이어를 향해 이동 및 공격
+    Fleeing,    ///< 도주: 플레이어에게서 도주
 };
 
 /** 이동 행동을 교체할 수 있는 기본 적 액터 */
@@ -33,6 +35,15 @@ public:
     bool seenPlayer = false; ///< 현재 적이 플레이어를 시야에 두고 있으면 true.
     EnemyAiState aiState = EnemyAiState::Sleeping; ///< 현재 AI 상태 머신 노드.
     int sleepTurns = 0; ///< 수면 상태에서 깨어나기까지 남은 지연 틱.
+    int chaseTurns = 0; ///< 시야 밖에서 추격을 지속할 남은 턴 수.
+    int alertX = 0; ///< 경계 상태에서 접근할 목표 X 좌표.
+    int alertY = 0; ///< 경계 상태에서 접근할 목표 Y 좌표.
+
+    /**
+     * 경계 지점을 향해 이동할 목표 델타를 계산한다
+     * @return 이번 턴의 이동 델타 pair<dx, dy>
+     */
+    std::pair<int, int> chooseAlertMove() const;
 
     /**
      * 플레이어를 향해 이동할 목표 델타를 계산한다

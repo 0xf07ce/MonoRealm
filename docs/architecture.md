@@ -84,11 +84,21 @@
 
 ```
 Sleeping ──(감지 + 수면 카운트 소진)──→ Chasing
-Chasing  ──(HP ≤ 33%)──────────────→ Fleeing
-Fleeing  ──(HP ≥ 50%)──────────────→ Chasing
+Sleeping ──(동료 경보)──────────────→ Alert
+Wandering ──(플레이어 감지)──────────→ Chasing
+Wandering ──(동료 경보)─────────────→ Alert
+Alert ────(플레이어 감지)────────────→ Chasing
+Alert ────(경보 지점 도달)───────────→ Wandering
+Chasing ──(HP ≤ 33%)────────────────→ Fleeing
+Chasing ──(시야 밖 5턴 경과)─────────→ Wandering
+Fleeing ──(HP ≥ 50%)────────────────→ Chasing
 ```
 
-상태 전이는 `Game::processEnemyTurn`에서 가시성과 HP 임계값으로 판정한다.
+상태 전이는 `Game::processEnemyTurn`에서 가시성, HP 임계값, 추격 타이머로 판정한다.
+
+**동료 경보:** 전투 발생 시 반경 8셀 내 수면/배회 중인 적이 Alert 상태로 전환되어 전투 지점으로 접근한다.
+
+**시야 밖 추격 지속:** Chasing 상태에서 시야를 벗어나도 `CHASE_PERSIST_TURNS`(5턴)만큼 추격을 지속한다.
 
 ## 핵심 알고리즘
 

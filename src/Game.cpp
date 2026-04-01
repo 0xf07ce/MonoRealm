@@ -779,39 +779,150 @@ Game::EnemyAction Game::processEnemyTurn(Enemy & enemy)
 {
     bool playerDetected = _map.isVisible(enemy.x, enemy.y);
 
+    // --- Sleeping: 감지 시 각성 ---
     if (enemy.aiState == EnemyAiState::Sleeping)
     {
         if (playerDetected)
         {
             if (enemy.sleepTurns <= 0)
+            {
                 enemy.aiState = EnemyAiState::Chasing;
+                enemy.chaseTurns = CHASE_PERSIST_TURNS;
+            }
             else
+            {
                 enemy.sleepTurns--;
+            }
         }
         else
         {
             enemy.sleepTurns = std::max(0, enemy.sleepTurns - 1);
         }
-
         enemy.seenPlayer = false;
         return EnemyAction::Idle;
     }
 
-    if (!playerDetected && enemy.aiState != EnemyAiState::Chasing)
+    // --- Wandering: 랜덤 배회, 감지 시 추격 전환 ---
+    if (enemy.aiState == EnemyAiState::Wandering)
+    {
+        if (playerDetected)
+        {
+            enemy.aiState = EnemyAiState::Chasing;
+            enemy.chaseTurns = CHASE_PERSIST_TURNS;
+            enemy.seenPlayer = true;
+            // 감지 즉시 추격 행동으로 fall-through
+        }
+        else
+        {
+            // 50% 확률로 랜덤 이동
+            enemy.seenPlayer = false;
+            if (_rng.range(0, 100) < 50)
+            {
+                int dx = _rng.range(-1, 2); // -1, 0, or 1
+                int dy = _rng.range(-1, 2);
+                if (dx == 0 && dy == 0)
+                    return EnemyAction::Idle;
+                int nx = enemy.x + dx;
+                int ny = enemy.y + dy;
+                if (nx != _player.x || ny != _player.y)
+                {
+                    bool blocked = false;
+                    for (auto const & other : _enemies)
+                    {
+                        if (other.get() == &enemy || !other->alive())
+                            continue;
+                        if (other->x == nx && other->y == ny)
+                        {
+                            blocked = true;
+                            break;
+                        }
+                    }
+                    if (!blocked && _map.passable(nx, ny))
+                    {
+                        enemy.x = nx;
+                        enemy.y = ny;
+                        return EnemyAction::Move;
+                    }
+                }
+            }
+            return EnemyAction::Idle;
+        }
+    }
+
+    // --- Alert: 동료 전투 감지, 경계 지점으로 접근 ---
+    if (enemy.aiState == EnemyAiState::Alert)
+    {
+        if (playerDetected)
+        {
+            enemy.aiState = EnemyAiState::Chasing;
+            enemy.chaseTurns = CHASE_PERSIST_TURNS;
+            enemy.seenPlayer = true;
+        }
+        else
+        {
+            // 경보 지점에 도달했으면 배회로 전환
+            if (enemy.x == enemy.alertX && enemy.y == enemy.alertY)
+            {
+                enemy.aiState = EnemyAiState::Wandering;
+                return EnemyAction::Idle;
+            }
+            auto [dx, dy] = enemy.chooseAlertMove();
+            int nx = enemy.x + dx;
+            int ny = enemy.y + dy;
+            bool blocked = false;
+            for (auto const & other : _enemies)
+            {
+                if (other.get() == &enemy || !other->alive())
+                    continue;
+                if (other->x == nx && other->y == ny)
+                {
+                    blocked = true;
+                    break;
+                }
+            }
+            if (!blocked && _map.passable(nx, ny))
+            {
+                enemy.x = nx;
+                enemy.y = ny;
+                return EnemyAction::Move;
+            }
+            return EnemyAction::Idle;
+        }
+    }
+
+    // --- 공통: 추격 지속 / 시야 밖 타이머 ---
+    if (playerDetected)
+    {
+        enemy.seenPlayer = true;
+        enemy.chaseTurns = CHASE_PERSIST_TURNS;
+    }
+    else
     {
         enemy.seenPlayer = false;
-        return EnemyAction::Idle;
+        if (enemy.aiState == EnemyAiState::Chasing)
+        {
+            enemy.chaseTurns--;
+            if (enemy.chaseTurns <= 0)
+            {
+                enemy.aiState = EnemyAiState::Wandering;
+                return EnemyAction::Idle;
+            }
+        }
+        else if (enemy.aiState != EnemyAiState::Fleeing)
+        {
+            return EnemyAction::Idle;
+        }
     }
 
-    enemy.seenPlayer = true;
-
+    // --- HP 기반 추격/도주 전환 ---
     if (enemy.hp * 3 <= enemy.maxHp)
         enemy.aiState = EnemyAiState::Fleeing;
     else if (enemy.aiState == EnemyAiState::Fleeing && enemy.hp * 2 >= enemy.maxHp)
         enemy.aiState = EnemyAiState::Chasing;
-    else if (playerDetected)
+    else if (playerDetected && enemy.aiState != EnemyAiState::Fleeing)
         enemy.aiState = EnemyAiState::Chasing;
 
+    // --- 이동 결정 ---
     std::pair<int, int> move = enemy.chooseMove(_player.x, _player.y);
     if (enemy.aiState == EnemyAiState::Fleeing)
         move = enemy.chooseFleeMove(_player.x, _player.y);
@@ -854,7 +965,11 @@ void Game::attackEnemy(int idx)
 {
     auto & enemy = *_enemies[idx];
     enemy.aiState = EnemyAiState::Chasing;
+    enemy.chaseTurns = CHASE_PERSIST_TURNS;
     enemy.sleepTurns = 0;
+
+    // 전투 소음으로 주변 적 경보
+    alertNearbyEnemies(enemy.x, enemy.y, &enemy);
 
     int hitChance = 75 + (_player.attack - enemy.evasion) * 3;
     hitChance = std::clamp(hitChance, 20, 95);
@@ -897,6 +1012,9 @@ void Game::attackEnemy(int idx)
 
 void Game::enemyAttackPlayer(Enemy & enemy)
 {
+    // 전투 소음으로 주변 적 경보
+    alertNearbyEnemies(_player.x, _player.y, &enemy);
+
     int hitChance = 70 + (enemy.attack - _player.evasion) * 3;
     hitChance = std::clamp(hitChance, 15, 90);
     int roll = _rng.range(0, 100);
@@ -922,6 +1040,29 @@ void Game::enemyAttackPlayer(Enemy & enemy)
         _gameOver = true;
         addMessage("당신은 쓰러졌다...", Palette::DARK_RED);
         addMessage("게임 오버. Esc 키로 종료.", Palette::RED);
+    }
+}
+
+void Game::alertNearbyEnemies(int cx, int cy, Enemy const * exclude)
+{
+    int radiusSq = ALERT_RADIUS * ALERT_RADIUS;
+    for (auto const & other : _enemies)
+    {
+        if (!other->alive() || other.get() == exclude)
+            continue;
+        if (other->aiState != EnemyAiState::Sleeping &&
+            other->aiState != EnemyAiState::Wandering)
+            continue;
+
+        int ddx = other->x - cx;
+        int ddy = other->y - cy;
+        if (ddx * ddx + ddy * ddy <= radiusSq)
+        {
+            other->aiState = EnemyAiState::Alert;
+            other->alertX = cx;
+            other->alertY = cy;
+            other->sleepTurns = 0;
+        }
     }
 }
 

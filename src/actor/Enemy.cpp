@@ -9,6 +9,16 @@ namespace monorealm
 // Enemy base — default chase AI
 // ---------------------------------------------------------------------------
 
+std::pair<int, int> Enemy::chooseAlertMove() const
+{
+    int dx = 0, dy = 0;
+    if (alertX < x) dx = -1;
+    else if (alertX > x) dx = 1;
+    if (alertY < y) dy = -1;
+    else if (alertY > y) dy = 1;
+    return {dx, dy};
+}
+
 std::pair<int, int> Enemy::chooseMove(int playerX, int playerY) const
 {
     int dx = 0, dy = 0;
