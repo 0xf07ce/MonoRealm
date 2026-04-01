@@ -18,7 +18,7 @@
 
 4. **actor/** — 액터
    - `Player`: 플레이어 런타임 상태
-   - `Actor`: 공통 전투/타임라인 스탯
+   - `Actor`: 공통 전투/타임라인 스탯 (`attack`, `defense`, `evasion`, `speed`, `attackSpeed`)
    - `Enemy`: 적 다형성 + AI 상태머신
    - `Npc`: NPC 다형성 + 상호작용
 
@@ -39,17 +39,17 @@
 
 ### 타임라인 모델
 
-각 액터는 `speed`와 `ticksUntilTurn`을 가진다.
-행동 비용 = `baseTicks × 100 / speed`.
+각 액터는 `speed`(이동), `attackSpeed`(공격), `ticksUntilTurn`을 가진다.
+행동 비용 = `baseTicks × 100 / 해당속도`.
 
-| 행동 | 기본 비용 | 비고 |
-|------|-----------|------|
-| 이동 (수평) | 100 ticks | `MOVE_BASE_TICKS` |
-| 이동 (수직) | 200 ticks | 글리프 1:2 비율 보정 |
-| 이동 (대각) | 150 ticks | 수평·수직 중간값 |
-| 공격 | 100 ticks | `ATTACK_BASE_TICKS` |
-| 대기 | 70 ticks | `WAIT_BASE_TICKS` |
-| 대화 | 80 ticks | `TALK_BASE_TICKS` |
+| 행동 | 기본 비용 | 적용 속도 | 비고 |
+|------|-----------|-----------|------|
+| 이동 (수평) | 100 ticks | `speed` | `MOVE_BASE_TICKS` |
+| 이동 (수직) | 200 ticks | `speed` | 글리프 1:2 비율 보정 |
+| 이동 (대각) | 150 ticks | `speed` | 수평·수직 중간값 |
+| 공격 | 100 ticks | `attackSpeed` | `ATTACK_BASE_TICKS` |
+| 대기 | 70 ticks | `speed` | `WAIT_BASE_TICKS` |
+| 대화 | 80 ticks | `speed` | `TALK_BASE_TICKS` |
 
 #### 입력 방식별 이동 속도 배율
 
@@ -58,15 +58,47 @@
 | 키보드 | ×2 (0.5배속) | 정밀 조작용 |
 | 마우스 클릭 | ×0.5 (2배속) | 장거리 이동용, 100ms 스텝 간격 |
 
+### 전투 공식
+
+**명중 판정:**
+- 플레이어 → 적: `hitChance = 75 + (attack - evasion) × 3`, 범위 [20%, 95%]
+- 적 → 플레이어: `hitChance = 70 + (attack - evasion) × 3`, 범위 [15%, 90%]
+
+**데미지 계산:**
+- `damageMin = max(1, attack / 2)`
+- `damageMax = max(damageMin + 1, attack + 1)`
+- `mitigation = defense / 3`
+- `damage = max(1, rand(damageMin, damageMax) - mitigation)`
+
+**크리티컬 히트:** 명중 시 10% 확률로 1.5배 데미지
+
+**적 종류별 전투 스탯:**
+
+| 적 | HP | 공격 | 방어 | 회피 | 이동속도 | 공격속도 | 특징 |
+|----|----|----|----|----|---------|---------|------|
+| 고블린 | 6 | 4 | 1 | 6 | 110 | 120 | 빠른 연타, 높은 회피 |
+| 스켈레톤 | 8 | 5 | 3 | 3 | 95 | 95 | 균형형 |
+| 오크 | 12 | 8 | 5 | 1 | 80 | 70 | 느린 강타, 높은 방어 |
+
 ### AI 상태머신
 
 ```
 Sleeping ──(감지 + 수면 카운트 소진)──→ Chasing
-Chasing  ──(HP ≤ 33%)──────────────→ Fleeing
-Fleeing  ──(HP ≥ 50%)──────────────→ Chasing
+Sleeping ──(동료 경보)──────────────→ Alert
+Wandering ──(플레이어 감지)──────────→ Chasing
+Wandering ──(동료 경보)─────────────→ Alert
+Alert ────(플레이어 감지)────────────→ Chasing
+Alert ────(경보 지점 도달)───────────→ Wandering
+Chasing ──(HP ≤ 33%)────────────────→ Fleeing
+Chasing ──(시야 밖 5턴 경과)─────────→ Wandering
+Fleeing ──(HP ≥ 50%)────────────────→ Chasing
 ```
 
-상태 전이는 `Game::processEnemyTurn`에서 가시성과 HP 임계값으로 판정한다.
+상태 전이는 `Game::processEnemyTurn`에서 가시성, HP 임계값, 추격 타이머로 판정한다.
+
+**동료 경보:** 전투 발생 시 반경 8셀 내 수면/배회 중인 적이 Alert 상태로 전환되어 전투 지점으로 접근한다.
+
+**시야 밖 추격 지속:** Chasing 상태에서 시야를 벗어나도 `CHASE_PERSIST_TURNS`(5턴)만큼 추격을 지속한다.
 
 ## 핵심 알고리즘
 
