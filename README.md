@@ -3,8 +3,7 @@
 한글 로그라이크 게임입니다.
 [ventty](https://github.com/0xf07ce/ventty) 터미널 렌더링 라이브러리를 기반으로 하며, 모든 텍스트를 한글로 표시합니다.
 
-<!-- TODO: 스크린샷 추가 -->
-<!-- ![screenshot](docs/screenshot.png) -->
+![snapshot](docs/snapshot.png)
 
 ## About
 
