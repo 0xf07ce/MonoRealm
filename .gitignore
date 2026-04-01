@@ -1,0 +1,8 @@
+.DS_Store
+.idea/
+.vscode/
+.claude/
+cmake-build-*/
+local/
+.env
+local.cmake

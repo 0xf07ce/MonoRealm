@@ -1,0 +1,183 @@
+HeaderFilterRegex: '(src/tests/).*\.(h|hpp)$'
+
+# Checks는 단일 문자열 — YAML folded block 내에서 # 주석 사용 불가
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-exception-escape,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-signed-char-misuse,
+  -bugprone-reserved-identifier,
+  -bugprone-implicit-widening-of-multiplication-result,
+  performance-*,
+  -performance-enum-size,
+  concurrency-*,
+  misc-definitions-in-headers,
+  misc-misplaced-const,
+  misc-new-delete-overloads,
+  -misc-no-recursion,
+  misc-redundant-expression,
+  misc-static-assert,
+  misc-throw-by-value-catch-by-reference,
+  misc-uniqueptr-reset-release,
+  misc-unused-alias-decls,
+  misc-unused-parameters,
+  misc-unused-using-decls,
+  misc-use-internal-linkage,
+  modernize-loop-convert,
+  modernize-make-shared,
+  modernize-make-unique,
+  modernize-pass-by-value,
+  modernize-redundant-void-arg,
+  modernize-replace-auto-ptr,
+  modernize-replace-disallow-copy-and-assign-macro,
+  modernize-replace-random-shuffle,
+  modernize-return-braced-init-list,
+  modernize-shrink-to-fit,
+  modernize-unary-static-assert,
+  modernize-use-bool-literals,
+  modernize-use-emplace,
+  -modernize-use-equals-default,
+  modernize-use-equals-delete,
+  -modernize-use-nodiscard,
+  modernize-use-noexcept,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-std-format,
+  modernize-use-std-numbers,
+  modernize-use-transparent-functors,
+  modernize-use-uncaught-exceptions,
+  modernize-use-using,
+  readability-avoid-nested-conditional-operator,
+  readability-const-return-type,
+  readability-container-contains,
+  readability-container-size-empty,
+  readability-delete-null-pointer,
+  readability-duplicate-include,
+  -readability-identifier-naming,
+  readability-inconsistent-declaration-parameter-name,
+  readability-make-member-function-const,
+  readability-misleading-indentation,
+  readability-misplaced-array-index,
+  readability-non-const-parameter,
+  readability-redundant-access-specifiers,
+  readability-redundant-casting,
+  readability-redundant-control-flow,
+  readability-redundant-declaration,
+  readability-redundant-function-ptr-dereference,
+  readability-redundant-inline-specifier,
+  -readability-redundant-member-init,
+  readability-redundant-preprocessor,
+  readability-redundant-smartptr-get,
+  readability-redundant-string-cstr,
+  readability-redundant-string-init,
+  readability-simplify-boolean-expr,
+  readability-simplify-subscript-expr,
+  readability-static-accessed-through-instance,
+  readability-static-definition-in-anonymous-namespace,
+  readability-string-compare,
+  readability-suspicious-call-argument,
+  readability-uniqueptr-delete-release,
+  readability-use-anyofallof,
+  -readability-use-std-min-max,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-virtual-class-destructor,
+  cppcoreguidelines-prefer-member-initializer,
+
+WarningsAsErrors: >
+  bugprone-use-after-move,
+  bugprone-dangling-handle,
+  bugprone-infinite-loop,
+  cppcoreguidelines-slicing,
+  cppcoreguidelines-virtual-class-destructor,
+  modernize-use-nullptr
+
+CheckOptions:
+  # Namespace
+  - key:   readability-identifier-naming.NamespaceCase
+    value: lower_case
+
+  # Types
+  - key:   readability-identifier-naming.ClassCase
+    value: CamelCase
+  - key:   readability-identifier-naming.StructCase
+    value: CamelCase
+  - key:   readability-identifier-naming.UnionCase
+    value: CamelCase
+  - key:   readability-identifier-naming.EnumCase
+    value: CamelCase
+  - key:   readability-identifier-naming.EnumConstantCase
+    value: CamelCase
+  - key:   readability-identifier-naming.ScopedEnumConstantCase
+    value: CamelCase
+
+  # Templates
+  - key:   readability-identifier-naming.TemplateParameterCase
+    value: CamelCase
+  - key:   readability-identifier-naming.TemplateTemplateParameterCase
+    value: CamelCase
+  - key:   readability-identifier-naming.ValueTemplateParameterCase
+    value: CamelCase
+
+  # Type aliases
+  - key:   readability-identifier-naming.TypeAliasCase
+    value: CamelCase
+  - key:   readability-identifier-naming.TypedefCase
+    value: CamelCase
+
+  # Concepts
+  - key:   readability-identifier-naming.ConceptCase
+    value: CamelCase
+
+  # Free functions: PascalCase
+  - key:   readability-identifier-naming.FunctionCase
+    value: CamelCase
+  # Non-static methods: camelCase
+  - key:   readability-identifier-naming.MethodCase
+    value: camelBack
+  # Static class methods: PascalCase
+  - key:   readability-identifier-naming.ClassMethodCase
+    value: CamelCase
+
+  # Parameters / Local variables
+  - key:   readability-identifier-naming.ParameterCase
+    value: camelBack
+  - key:   readability-identifier-naming.LocalVariableCase
+    value: camelBack
+
+  # Data members — Public은 검사하지 않음 (camelCase/snake_case 혼재)
+  # Protected: _camelCase
+  - key:   readability-identifier-naming.ProtectedMemberCase
+    value: camelBack
+  - key:   readability-identifier-naming.ProtectedMemberPrefix
+    value: '_'
+  # Private: _camelCase
+  - key:   readability-identifier-naming.PrivateMemberCase
+    value: camelBack
+  - key:   readability-identifier-naming.PrivateMemberPrefix
+    value: '_'
+
+  # Constants
+  - key:   readability-identifier-naming.StaticConstantCase
+    value: UPPER_CASE
+  - key:   readability-identifier-naming.ClassConstantCase
+    value: UPPER_CASE
+  - key:   readability-identifier-naming.ConstexprVariableCase
+    value: UPPER_CASE
+  - key:   readability-identifier-naming.GlobalConstantCase
+    value: UPPER_CASE
+
+  # Macros
+  - key:   readability-identifier-naming.MacroDefinitionCase
+    value: UPPER_CASE
+
+  # Check-specific options
+  - key:   misc-unused-parameters.StrictMode
+    value: 'false'
+  - key:   readability-redundant-member-init.IgnoreBaseInCopyConstructors
+    value: 'true'
+  - key:   performance-move-const-arg.CheckTriviallyCopyableMove
+    value: 'true'
+  - key:   modernize-use-nodiscard.ReplacementString
+    value: '[[nodiscard]]'
+

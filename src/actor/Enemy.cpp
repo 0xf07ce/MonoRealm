@@ -1,0 +1,93 @@
+/** @file */
+
+#include "Enemy.h"
+
+namespace monorealm
+{
+
+// ---------------------------------------------------------------------------
+// Enemy base — default chase AI
+// ---------------------------------------------------------------------------
+
+std::pair<int, int> Enemy::chooseMove(int playerX, int playerY) const
+{
+    int dx = 0, dy = 0;
+    if (playerX < x) dx = -1;
+    else if (playerX > x) dx = 1;
+    if (playerY < y) dy = -1;
+    else if (playerY > y) dy = 1;
+    return {dx, dy};
+}
+
+std::pair<int, int> Enemy::chooseFleeMove(int playerX, int playerY) const
+{
+    auto [dx, dy] = chooseMove(playerX, playerY);
+    return {-dx, -dy};
+}
+
+// ---------------------------------------------------------------------------
+// Goblin
+// ---------------------------------------------------------------------------
+
+Goblin::Goblin(int px, int py)
+{
+    x = px;
+    y = py;
+    name = "고블린";
+    glyph = U'g';
+    color = Palette::GREEN;
+    hp = 6;
+    maxHp = 6;
+    strength = 3;
+    speed = 110;
+}
+
+// ---------------------------------------------------------------------------
+// Skeleton
+// ---------------------------------------------------------------------------
+
+Skeleton::Skeleton(int px, int py)
+{
+    x = px;
+    y = py;
+    name = "스켈레톤";
+    glyph = U's';
+    color = Palette::WHITE;
+    hp = 8;
+    maxHp = 8;
+    strength = 4;
+    speed = 95;
+}
+
+// ---------------------------------------------------------------------------
+// Orc
+// ---------------------------------------------------------------------------
+
+Orc::Orc(int px, int py)
+{
+    x = px;
+    y = py;
+    name = "오크";
+    glyph = U'o';
+    color = Palette::DARK_GREEN;
+    hp = 12;
+    maxHp = 12;
+    strength = 6;
+    speed = 80;
+}
+
+// ---------------------------------------------------------------------------
+// Factory
+// ---------------------------------------------------------------------------
+
+std::unique_ptr<Enemy> makeEnemy(EnemyKind kind, int x, int y)
+{
+    switch (kind)
+    {
+        case EnemyKind::Goblin:   return std::make_unique<Goblin>(x, y);
+        case EnemyKind::Skeleton: return std::make_unique<Skeleton>(x, y);
+        case EnemyKind::Orc:      return std::make_unique<Orc>(x, y);
+    }
+}
+
+} // namespace monorealm
