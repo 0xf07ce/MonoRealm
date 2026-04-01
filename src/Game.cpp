@@ -159,12 +159,32 @@ void Game::handleOverworldInput()
     if (isAutoWalking() && _input.hasAnyInput() && !_input.mouseClick().valid)
         cancelAutoWalk();
 
-    // 마우스 클릭 → 새 자동걷기 시작
+    // 마우스 클릭 → 현재 위치 클릭 시 포탈/던전 상호작용 / 아니면 자동걷기
     auto const & click = _input.mouseClick();
     if (click.valid && click.y < _viewRows)
     {
+        int worldX = click.x + _cameraX;
+        int worldY = click.y + _cameraY;
+
+        if (worldX == _player.x && worldY == _player.y
+            && _currentWorldId >= 0
+            && _currentWorldId < static_cast<int>(_overworldMaps.size()))
+        {
+            auto terrain = _overworldMaps[_currentWorldId]->at(_player.x, _player.y);
+            if (terrain == OverworldTerrain::DungeonEntrance)
+            {
+                enterDungeon();
+                return;
+            }
+            if (_overworldMaps[_currentWorldId]->portalAt(_player.x, _player.y))
+            {
+                enterPortal();
+                return;
+            }
+        }
+
         cancelAutoWalk();
-        beginAutoWalk(click.x + _cameraX, click.y + _cameraY);
+        beginAutoWalk(worldX, worldY);
     }
 
     // 자동걷기 중이면 200ms 간격으로 한 스텝 실행
@@ -407,12 +427,30 @@ bool Game::handleDungeonInput()
     if (isAutoWalking() && _input.hasAnyInput() && !_input.mouseClick().valid)
         cancelAutoWalk();
 
-    // 마우스 클릭 → 새 자동걷기 시작
+    // 마우스 클릭 → 현재 위치 클릭 시 계단 상호작용 / 아니면 자동걷기
     auto const & click = _input.mouseClick();
     if (click.valid && click.y < _viewRows)
     {
+        int worldX = click.x + _cameraX;
+        int worldY = click.y + _cameraY;
+
+        if (worldX == _player.x && worldY == _player.y)
+        {
+            auto tile = _map.at(_player.x, _player.y);
+            if (tile == TileType::StairsDown)
+            {
+                descend();
+                return false;
+            }
+            if (tile == TileType::StairsUp)
+            {
+                ascend();
+                return false;
+            }
+        }
+
         cancelAutoWalk();
-        beginAutoWalk(click.x + _cameraX, click.y + _cameraY);
+        beginAutoWalk(worldX, worldY);
     }
 
     // 자동걷기 중이면 200ms 간격으로 한 스텝 실행
@@ -460,8 +498,9 @@ bool Game::handleDungeonInput()
         return true;  // Wait action
     }
 
-    // '>' descend
-    if (_input.isCharPressed(U'>'))
+    // '>' descend (also accept '.' + Shift — KEY_DOWN fallback)
+    if (_input.isCharPressed(U'>')
+        || (_input.isCharPressed(U'.') && _input.isShiftHeld()))
     {
         if (_map.at(_player.x, _player.y) == TileType::StairsDown)
         {
@@ -470,8 +509,9 @@ bool Game::handleDungeonInput()
         }
         addMessage("여기에는 내려가는 계단이 없다.");
     }
-    // '<' ascend
-    if (_input.isCharPressed(U'<'))
+    // '<' ascend (also accept ',' + Shift — KEY_DOWN fallback)
+    if (_input.isCharPressed(U'<')
+        || (_input.isCharPressed(U',') && _input.isShiftHeld()))
     {
         if (_map.at(_player.x, _player.y) == TileType::StairsUp)
         {
