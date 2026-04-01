@@ -733,8 +733,20 @@ void Game::processEnemyTurns()
             if (enemy->alive() && enemy->ticksUntilTurn <= 0)
             {
                 hasReadyEnemy = true;
-                processEnemyTurn(*enemy);
-                int cost = actionCostFromSpeed(enemy->speed, MOVE_BASE_TICKS);
+                auto action = processEnemyTurn(*enemy);
+                int cost = 0;
+                switch (action)
+                {
+                    case EnemyAction::Idle:
+                        cost = actionCostFromSpeed(enemy->speed, WAIT_BASE_TICKS);
+                        break;
+                    case EnemyAction::Move:
+                        cost = actionCostFromSpeed(enemy->speed, MOVE_BASE_TICKS);
+                        break;
+                    case EnemyAction::Attack:
+                        cost = actionCostFromSpeed(enemy->attackSpeed, ATTACK_BASE_TICKS);
+                        break;
+                }
                 enemy->ticksUntilTurn += cost;
                 if (TURN_DEBUG_LOG)
                 {
@@ -763,7 +775,7 @@ void Game::processEnemyTurns()
     }
 }
 
-void Game::processEnemyTurn(Enemy & enemy)
+Game::EnemyAction Game::processEnemyTurn(Enemy & enemy)
 {
     bool playerDetected = _map.isVisible(enemy.x, enemy.y);
 
@@ -782,13 +794,13 @@ void Game::processEnemyTurn(Enemy & enemy)
         }
 
         enemy.seenPlayer = false;
-        return;
+        return EnemyAction::Idle;
     }
 
     if (!playerDetected && enemy.aiState != EnemyAiState::Chasing)
     {
         enemy.seenPlayer = false;
-        return;
+        return EnemyAction::Idle;
     }
 
     enemy.seenPlayer = true;
@@ -812,7 +824,7 @@ void Game::processEnemyTurn(Enemy & enemy)
     if (enemy.aiState != EnemyAiState::Fleeing && nx == _player.x && ny == _player.y)
     {
         enemyAttackPlayer(enemy);
-        return;
+        return EnemyAction::Attack;
     }
 
     // Check if another enemy is already there
@@ -832,7 +844,10 @@ void Game::processEnemyTurn(Enemy & enemy)
     {
         enemy.x = nx;
         enemy.y = ny;
+        return EnemyAction::Move;
     }
+
+    return EnemyAction::Idle;
 }
 
 void Game::attackEnemy(int idx)

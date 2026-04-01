@@ -77,8 +77,15 @@ private:
     void attackEnemy(int idx);
     /** 적의 공격을 플레이어에게 적용한다 */
     void enemyAttackPlayer(Enemy & enemy);
-    /** 적 AI의 한 턴을 처리한다 */
-    void processEnemyTurn(Enemy & enemy);
+    /** 적이 수행한 행동 종류 (턴 비용 결정에 사용) */
+    enum class EnemyAction : uint8_t
+    {
+        Idle,   ///< 수면/대기 (비용 없음)
+        Move,   ///< 이동
+        Attack, ///< 공격
+    };
+    /** 적 AI의 한 턴을 처리하고 수행한 행동 종류를 반환한다 */
+    EnemyAction processEnemyTurn(Enemy & enemy);
     /** 인덱스로 지정한 NPC와 상호작용을 실행한다 */
     void interactNpc(int idx);
     /** 시야 내 적을 그린다 */

@@ -18,7 +18,7 @@
 
 4. **actor/** — 액터
    - `Player`: 플레이어 런타임 상태
-   - `Actor`: 공통 전투/타임라인 스탯
+   - `Actor`: 공통 전투/타임라인 스탯 (`speed`, `attackSpeed`)
    - `Enemy`: 적 다형성 + AI 상태머신
    - `Npc`: NPC 다형성 + 상호작용
 
@@ -39,17 +39,17 @@
 
 ### 타임라인 모델
 
-각 액터는 `speed`와 `ticksUntilTurn`을 가진다.
-행동 비용 = `baseTicks × 100 / speed`.
+각 액터는 `speed`(이동), `attackSpeed`(공격), `ticksUntilTurn`을 가진다.
+행동 비용 = `baseTicks × 100 / 해당속도`.
 
-| 행동 | 기본 비용 | 비고 |
-|------|-----------|------|
-| 이동 (수평) | 100 ticks | `MOVE_BASE_TICKS` |
-| 이동 (수직) | 200 ticks | 글리프 1:2 비율 보정 |
-| 이동 (대각) | 150 ticks | 수평·수직 중간값 |
-| 공격 | 100 ticks | `ATTACK_BASE_TICKS` |
-| 대기 | 70 ticks | `WAIT_BASE_TICKS` |
-| 대화 | 80 ticks | `TALK_BASE_TICKS` |
+| 행동 | 기본 비용 | 적용 속도 | 비고 |
+|------|-----------|-----------|------|
+| 이동 (수평) | 100 ticks | `speed` | `MOVE_BASE_TICKS` |
+| 이동 (수직) | 200 ticks | `speed` | 글리프 1:2 비율 보정 |
+| 이동 (대각) | 150 ticks | `speed` | 수평·수직 중간값 |
+| 공격 | 100 ticks | `attackSpeed` | `ATTACK_BASE_TICKS` |
+| 대기 | 70 ticks | `speed` | `WAIT_BASE_TICKS` |
+| 대화 | 80 ticks | `speed` | `TALK_BASE_TICKS` |
 
 #### 입력 방식별 이동 속도 배율
 

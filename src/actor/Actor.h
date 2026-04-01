@@ -18,7 +18,8 @@ struct Actor
     int hp = 0; ///< 현재 체력.
     int maxHp = 0; ///< 최대 체력.
     int strength = 0; ///< 전투 수식에 쓰이는 공격/방어 계수.
-    int speed = 100; ///< 행동 속도 기준값(클수록 빠름).
+    int speed = 100; ///< 이동 속도 기준값(클수록 빠름).
+    int attackSpeed = 100; ///< 공격 속도 기준값(클수록 빠름).
     int ticksUntilTurn = 0; ///< 이 액터가 행동 가능해질 때까지 남은 타임라인 틱.
     char32_t glyph = U'?'; ///< 맵에 렌더링할 표시 글리프.
     Color color = Palette::WHITE; ///< 글리프 전경색.
