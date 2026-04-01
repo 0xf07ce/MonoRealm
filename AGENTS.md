@@ -104,7 +104,7 @@ cmake --build build-release
 
 ## Current Task
 
-Phase 2 진행: 턴/전투 밸런싱 및 AI 상태머신 세부 규칙 고도화
+Phase 2 완료. 다음: Phase 3 — 아이템 시스템
 
 ## Further Documentation
 

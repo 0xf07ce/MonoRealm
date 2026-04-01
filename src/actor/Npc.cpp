@@ -35,7 +35,6 @@ Villager::Villager(std::string const & npcName, char32_t g, Color col,
     y = py;
     hp = 1;
     maxHp = 1;
-    strength = 0;
     _dialogue = lines;
 }
 

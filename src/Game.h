@@ -77,8 +77,17 @@ private:
     void attackEnemy(int idx);
     /** 적의 공격을 플레이어에게 적용한다 */
     void enemyAttackPlayer(Enemy & enemy);
-    /** 적 AI의 한 턴을 처리한다 */
-    void processEnemyTurn(Enemy & enemy);
+    /** 적이 수행한 행동 종류 (턴 비용 결정에 사용) */
+    enum class EnemyAction : uint8_t
+    {
+        Idle,   ///< 수면/대기 (비용 없음)
+        Move,   ///< 이동
+        Attack, ///< 공격
+    };
+    /** 적 AI의 한 턴을 처리하고 수행한 행동 종류를 반환한다 */
+    EnemyAction processEnemyTurn(Enemy & enemy);
+    /** 전투 소음으로 범위 내 수면/배회 중인 적을 경계 상태로 전환한다 */
+    void alertNearbyEnemies(int cx, int cy, Enemy const * exclude = nullptr);
     /** 인덱스로 지정한 NPC와 상호작용을 실행한다 */
     void interactNpc(int idx);
     /** 시야 내 적을 그린다 */
@@ -128,6 +137,8 @@ private:
     static constexpr int ATTACK_BASE_TICKS = 100; ///< 공격의 기본 틱 비용.
     static constexpr int WAIT_BASE_TICKS = 70; ///< 대기의 기본 틱 비용.
     static constexpr int TALK_BASE_TICKS = 80; ///< 대화의 기본 틱 비용.
+    static constexpr int CHASE_PERSIST_TURNS = 5; ///< 시야 밖 추격 지속 턴 수.
+    static constexpr int ALERT_RADIUS = 8; ///< 전투 소음 경보 반경(셀).
     static constexpr bool TURN_DEBUG_LOG = false; ///< 타임라인 디버그 로그 출력 활성화.
 
     std::unique_ptr<ventty::TerminalBase> _term; ///< 터미널 렌더/입력 파사드.
